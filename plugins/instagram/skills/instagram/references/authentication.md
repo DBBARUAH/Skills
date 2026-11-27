@@ -29,35 +29,31 @@ Store in `.env` at project root. Never commit or expose.
 - Permissions: `instagram_basic`, `instagram_content_publish`, `pages_read_engagement`, `instagram_manage_insights`
 - If user has a Business Manager role on the Page, also needs: `ads_management`, `ads_read`
 
-## Getting Credentials
+## Getting Credentials (Instagram Login path, used by `scripts/ig_api.py`)
 
-### 1. Create Facebook App
-- Go to developers.facebook.com > My Apps > Create App
-- Choose "Business" type
-- Add product: "Instagram Graph API"
+No Facebook Page is needed on this path.
 
-### 2. Generate Access Token
-**Quick (testing):** Use Graph API Explorer at developers.facebook.com/tools/explorer
-- Select your app
-- Request the permissions for your auth path (see above)
-- Generate token (short-lived, 1 hour)
+1. Switch the Instagram account to **Professional** (Creator or Business) in the Instagram app.
+2. At developers.facebook.com > My Apps > **Create App**, choose the use case
+   **"Manage messaging & content on Instagram"** (type Business).
+3. In the app: **Instagram > API setup with Instagram business login**.
+   Under "Generate access tokens", **Add account**, log in to Instagram, and approve.
+4. Click **Generate token** next to the account. Copy it: this is `INSTAGRAM_ACCESS_TOKEN`
+   (long-lived, ~60 days).
+5. Get the account ID:
+   ```
+   GET https://graph.instagram.com/v25.0/me?fields=user_id,username&access_token=<TOKEN>
+   ```
+   Use `user_id` as `INSTAGRAM_BUSINESS_ACCOUNT_ID`.
+6. Verify: `python3 scripts/ig_api.py validate_token` and `get_profile`.
 
-**Production:** Exchange for long-lived token (~60 days):
+Refresh a long-lived token (valid and at least 24h old) before it expires:
 ```
-GET https://graph.instagram.com/v25.0/oauth/access_token
-  ?grant_type=fb_exchange_token
-  &client_id=<APP_ID>
-  &client_secret=<APP_SECRET>
-  &fb_exchange_token=<SHORT_LIVED_TOKEN>
+GET https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=<TOKEN>
 ```
 
-### 3. Get Instagram Business Account ID
-```
-GET https://graph.instagram.com/v25.0/me/accounts
-  ?fields=id,name,instagram_business_account
-  &access_token=<TOKEN>
-```
-Extract `instagram_business_account.id` from the response.
+The app can stay in Development mode for your own account; Meta App Review is only needed
+to access other people's accounts or Advanced Access features such as DMs.
 
 ## Permissions Reference
 
