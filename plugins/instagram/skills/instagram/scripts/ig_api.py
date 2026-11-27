@@ -53,8 +53,16 @@ def get_env(key):
     return val
 
 
+def _auth_url(url, token):
+    """graph.instagram.com reads GET tokens from the query string, not the header."""
+    if token == "proxy-injected":  # placeholder when a proxy injects the header
+        return url
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}access_token={urllib.parse.quote(token)}"
+
+
 def api_request(url, method="GET", data=None):
-    """Make an API request. GET uses query param auth, POST uses Bearer header."""
+    """Make an API request with Bearer-header auth."""
     token = get_env("INSTAGRAM_ACCESS_TOKEN")
 
     if data and method == "POST":
@@ -63,9 +71,8 @@ def api_request(url, method="GET", data=None):
         req.add_header("Content-Type", "application/json")
         req.add_header("Authorization", f"Bearer {token}")
     else:
-        separator = "&" if "?" in url else "?"
-        url = f"{url}{separator}access_token={urllib.parse.quote(token)}"
-        req = urllib.request.Request(url, method=method)
+        req = urllib.request.Request(_auth_url(url, token), method=method)
+        req.add_header("Authorization", f"Bearer {token}")
 
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -172,8 +179,8 @@ def export_recent(limit=30, out=None):
 def api_request_soft(url):
     """Like api_request but raises instead of exiting, so one bad post doesn't stop an export."""
     token = get_env("INSTAGRAM_ACCESS_TOKEN")
-    sep = "&" if "?" in url else "?"
-    req = urllib.request.Request(f"{url}{sep}access_token={urllib.parse.quote(token)}")
+    req = urllib.request.Request(_auth_url(url, token))
+    req.add_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))
