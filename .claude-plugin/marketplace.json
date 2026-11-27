@@ -1,0 +1,14 @@
+{
+  "name": "dbbaruah-skills",
+  "owner": { "name": "dbbaruah" },
+  "metadata": {
+    "description": "Shared Claude Code skills used across all of dbbaruah's projects."
+  },
+  "plugins": [
+    {
+      "name": "core-skills",
+      "source": "./plugins/core-skills",
+      "description": "Product thinking, full-stack feature workflow, and shipping conventions."
+    }
+  ]
+}
