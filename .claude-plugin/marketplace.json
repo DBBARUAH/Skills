@@ -1,6 +1,8 @@
 {
   "name": "dbbaruah-skills",
-  "owner": { "name": "dbbaruah" },
+  "owner": {
+    "name": "dbbaruah"
+  },
   "metadata": {
     "description": "Shared Claude Code skills used across all of dbbaruah's projects."
   },
@@ -9,6 +11,11 @@
       "name": "core-skills",
       "source": "./plugins/core-skills",
       "description": "Product thinking, full-stack feature workflow, and shipping conventions."
+    },
+    {
+      "name": "instagram",
+      "source": "./plugins/instagram",
+      "description": "Instagram analytics, account review, and publishing via Meta's official Graph API."
     }
   ]
 }
